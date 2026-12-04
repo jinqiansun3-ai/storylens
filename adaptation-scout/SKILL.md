@@ -1,9 +1,8 @@
-
 ---
 name: adaptation-scout
 description: Evaluate individual nonfiction articles or batches of article URLs and texts for scripted film and television adaptation potential, calculate adaptation scores, generate professional reader comments, and classify stories using standardized tags.
 metadata:
-  version: "0.2.0"
+  version: "0.2.1"
 ---
 
 # StoryLens - Adaptation Scout
