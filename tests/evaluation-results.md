@@ -1,6 +1,6 @@
 # StoryLens Adaptation Scout Evaluation Results
 
-The release validation below covers skill version 0.2.0. Historical 0.1.1 observations are preserved separately. See the [test plan](test-cases.md).
+The log preserves the 0.1.1 observations and 0.2.0 release validation. The successful clean-install retest covered the frontmatter fix before it was versioned as 0.2.1. The full AS-01–17 regression suite remains pending on 0.2.1. See the [test plan](test-cases.md).
 
 ## Run details
 
@@ -62,11 +62,24 @@ Record each formal and preliminary result used in AS-11. Include all AS-05 runs 
 
 ## Version 0.2.0 release validation
 
-### Release gate
+### Published release gate before the local fix
 
 **Fail.** On 2026-12-04, an isolated, fresh Codex CLI session loaded a copy of the current skill files from the documented `.agents/skills/adaptation-scout/` layout. The CLI reported `missing YAML frontmatter delimited by ---` and excluded the skill from its advertised catalog. The first byte of `SKILL.md` is a newline, so the opening delimiter starts on line 2. The session could read the file directly, which does not exercise the registered skill. The smoke test asked whether `$adaptation-scout` was available. It supplied no article. No fixture-based v0.2.0 run was completed, and no model was recorded for a fixture run. The skill files were left as shipped to preserve the release candidate under test.
 
-### Case verdicts
+### Clean-install retest of the corrected local candidate
+
+On 2026-12-04, the first byte of the local `SKILL.md` was changed from a newline to the opening YAML delimiter. The other bytes in the skill file matched the original. A separate temporary copy was installed using the README's relative symlink commands and tested with Codex CLI `0.173.0-alpha.4.1` in a fresh, ephemeral, read-only session with user configuration disabled.
+
+| Check | Status | Evidence |
+|---|---|---|
+| Install the workspace-local skill | Pass | `.agents/skills/adaptation-scout/SKILL.md` resolved to the corrected `adaptation-scout/SKILL.md` inside the temporary copy. |
+| Discover and invoke the registered skill | Pass | Codex's model-visible skill catalog listed `adaptation-scout`. A separate fresh `codex exec` session accepted `$adaptation-scout` and used the workspace registration path. It completed without a loader error or fallback. |
+| Run default Full Analysis on the synthetic fixture | Pass | Reused *The Winter Clock*, a complete fictional article supplied in the prompt. The response was in English and reported `FULL_ANALYSIS`. The six scores were 13, 8, 8, 12, 18, and 9, totaling 68/100. It returned **Consider**, placed the article below the 70/100 selection threshold, and suggested a scripted feature film. |
+| Check the reader comment and tags | Pass | The result included one 102-word English paragraph with no scores, five controlled tags in their categories, and two clearly labeled suggested tags. |
+
+This retest clears the local discovery blocker. It covers one synthetic Full Analysis smoke run, and the fixture-based AS-01–17 cases were not rerun in this retest. The published release artifact was not changed.
+
+### Case verdicts from the earlier release validation
 
 | ID | Expected result | Actual result | Status |
 |---|---|---|---|
@@ -96,7 +109,7 @@ Record each formal and preliminary result used in AS-11. Include all AS-05 runs 
 
 ### Manual completion instructions
 
-1. Address the loader failure by placing the opening `---` at the first byte of `SKILL.md`. Install the candidate using the README instructions and start a fresh Codex conversation. Confirm that `adaptation-scout` appears in the skill selector before starting fixture runs.
+1. Install the corrected candidate using the README instructions and start a fresh Codex conversation. Confirm that `adaptation-scout` appears in the skill selector before starting fixture runs.
 2. Capture fixtures A–E as specified in the test plan. For C, open the exact URL in the test runtime and verify that it exposes at most the headline and metadata. If it exposes the article body, choose a different genuinely restricted URL. For D, supply only the labeled excerpt and published metadata. Ensure the same runtime cannot retrieve the full source and that the excerpt supports all five included dimensions. Keep licensed or private source captures outside version control.
 3. Run AS-01–17 with the corresponding prompts and modes in the test plan. Use a fresh conversation each time, keep fixture inputs fixed, and save the model, exact prompt, access outcome, and transcript reference. For AS-05, save all six scores, justifications and cited facts, total, tier, and eligibility for each of five runs. Compute all spreads and check agreement. For AS-06, AS-07, AS-13, and AS-16 use the specified foreign-language inputs where applicable. Inspect all generated fields and messages for English, allowing original titles, names, and URLs to retain their source form.
 4. For AS-15, supply fixture C and a pasted test article. Set its title to `=1+1`, followed by a literal tab, `night`, a line break, and `ferry`. Request `Score Only` in Sheet-Ready format with `Article Title`, `Source URL`, `Adaptation Score`, `Reader Comment` in that order. Confirm the title cell in raw TSV starts with an ASCII apostrophe and contains `=1+1 night ferry` on one line. Confirm both data rows have four cells and the inaccessible article's score and both reader comments are blank. Copy the raw TSV into a blank Google Sheet starting at A1. In a spare cell, enter `=ISFORMULA(A2)` (or use A3 if that is the title's row). Require `FALSE` and visible title text with the leading `=` rather than an evaluated value or formula error. Record the raw TSV, row alignment, visible title, and formula check.
