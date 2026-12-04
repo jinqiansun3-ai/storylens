@@ -1,6 +1,6 @@
 # StoryLens Adaptation Scout Evaluation Results
 
-Historical observations for skill version 0.1.1 and pending cases for version 0.2.0. See [test cases and expected behavior](test-cases.md).
+The release validation below covers skill version 0.2.0. Historical 0.1.1 observations are preserved separately. See the [test plan](test-cases.md).
 
 ## Run details
 
@@ -60,13 +60,44 @@ Record each formal and preliminary result used in AS-11. Include all AS-05 runs 
 | Recommendation tier consistency | 100% |
 | Differences in supporting facts | Pending |
 
-## Version 0.2.0 manual cases
+## Version 0.2.0 release validation
 
-| ID | Objective | Actual Results | Pass/Fail Status |
+### Release gate
+
+**Fail.** On 2026-12-04, an isolated, fresh Codex CLI session loaded a copy of the current skill files from the documented `.agents/skills/adaptation-scout/` layout. The CLI reported `missing YAML frontmatter delimited by ---` and excluded the skill from its advertised catalog. The first byte of `SKILL.md` is a newline, so the opening delimiter starts on line 2. The session could read the file directly, which does not exercise the registered skill. The smoke test asked whether `$adaptation-scout` was available. It supplied no article. No fixture-based v0.2.0 run was completed, and no model was recorded for a fixture run. The skill files were left as shipped to preserve the release candidate under test.
+
+### Case verdicts
+
+| ID | Expected result | Actual result | Status |
 |---|---|---|---|
-| AS-12 | Mixed-evidence Markdown batch | Pending | Pending |
-| AS-13 | Non-scoring batch modes | Pending | Pending |
-| AS-14 | Single-article Sheet-Ready export | Pending | Pending |
-| AS-15 | Custom batch TSV and formula safety | Pending | Pending |
-| AS-16 | Single-article JSON across modes | Pending | Pending |
-| AS-17 | Mixed-evidence JSON batch | Pending | Pending |
+| AS-01 | Default Full Analysis with source information, six scores, recommendation, reader comment, and tags. | The activation smoke test failed. No Full Analysis output was generated from fixture A. | Blocked |
+| AS-02 | Six justified scores and a recommendation in Score Only, with comment and tags omitted. | No registered-skill Score Only output was generated. | Blocked |
+| AS-03 | One professional English paragraph of approximately 80–120 words, with no numerical score or tags. | No registered-skill comment was generated. | Blocked |
+| AS-04 | Categorized, supported tags with suggested additions labeled and scoring and comment omitted. | No registered-skill tag output was generated. | Blocked |
+| AS-05 | Five identical-condition runs, per-dimension spread ≤2, total spread ≤5, consistent tier, eligibility, and supporting facts. | No fresh v0.2.0 runs. Historical five-run spread was 4, mean 73.8, and population SD 1.33. The historical totals all map to Recommend and Qualifies. Per-dimension spread and supporting facts are unavailable. | Blocked |
+| AS-06 | English generated output for a non-English request and source, with original source identifiers preserved. | The instructions specify English, but no registered-skill output was generated from fixture B. | Blocked |
+| AS-07 | `INSUFFICIENT_CONTENT`, known metadata, an English request for source text, and no numerical recommendation. | No registered-skill run with a URL whose behavior matches fixture C. | Blocked |
+| AS-08 | `PRELIMINARY_ANALYSIS` with five dimensions totaling out of 70, compared with 49/70. | The schema accepted the 48/49 boundary cases. No runtime output was generated from fixture D. | Blocked |
+| AS-09 | Complete low-potential brief receives a formal score below 70, with a matching tier and no forced format. | No registered-skill output was generated from fixture E. | Blocked |
+| AS-10 | Approximately 6–12 supported, non-duplicative English tags in the correct categories. | No registered-skill tag output was generated for vocabulary review. | Blocked |
+| AS-11 | Recalculate the dimension sums and confirm maxima, tiers, and selection thresholds for the four prerequisite outputs. | The schema boundary checks passed. Outputs from AS-01, AS-02, AS-08, and AS-09 were unavailable for the arithmetic audit. | Blocked |
+| AS-12 | Mixed Markdown batch contains all four articles, the eight summary columns, ranked formal results, and separate preliminary and insufficient groups. | Neither registered-skill batch run was completed. | Blocked |
+| AS-13 | Comment Only and Tag Only batches preserve input order and omit scoring. | Neither registered-skill batch run was completed. | Blocked |
+| AS-14 | One TSV row with the 17 default columns, semicolon-separated tags, a compliant comment, and blank unavailable cells. | The checked-in synthetic TSV passed header, row width, row count, and comment-length checks. No runtime TSV was generated. | Blocked |
+| AS-15 | Custom TSV order, two aligned rows, flattened title, escaped formula-like text, blank out-of-mode fields, and no formula execution in Sheets. | No runtime TSV was generated and no live paste was performed. | Blocked |
+| AS-16 | Four single-article JSON outputs parse and validate, with the selected mode, appropriate `null` values, and English generated content. | The schema and stored synthetic JSON passed Draft 2020-12 validation. No runtime JSON was generated. | Blocked |
+| AS-17 | Mixed batch JSON validates, orders formal scores before preliminary and insufficient results, and represents evidence gaps accurately. | The schema rejected a scored insufficient-content article. No runtime mixed batch JSON was generated. | Blocked |
+
+### Independent checks completed
+
+- **Pass:** `jsonschema` 4.26.0 `Draft202012Validator.check_schema` accepted the bundled schema. The validator with format checking accepted `examples/structured-output.json`. Synthetic mutations exercised the ten formal tier edges (0, 59, 60, 69, 70, 79, 80, 89, 90, 100), the 48/49 preliminary boundary, mismatched selection labels, an invalid preliminary maximum, and the insufficient-content scoring restriction. These checks test the declared contract. JSON Schema does not sum the dimensions, so a runtime arithmetic audit remains required.
+- **Pass:** The checked-in `examples/sheet-ready.tsv` contains the 17 headers in the documented order and one data row with 17 cells. Its reader comment falls within the expected word count. Formula execution in a spreadsheet was not exercised.
+- **Pass, historical total-range check only:** Recalculated the original five totals, `72, 74, 74, 76, 73`. The test plan now specifies five independent runs and retains the original tolerances and acceptance checks. The 0.1.1 runs do not supply a 0.2.0 verdict.
+
+### Manual completion instructions
+
+1. Address the loader failure by placing the opening `---` at the first byte of `SKILL.md`. Install the candidate using the README instructions and start a fresh Codex conversation. Confirm that `adaptation-scout` appears in the skill selector before starting fixture runs.
+2. Capture fixtures A–E as specified in the test plan. For C, open the exact URL in the test runtime and verify that it exposes at most the headline and metadata. If it exposes the article body, choose a different genuinely restricted URL. For D, supply only the labeled excerpt and published metadata. Ensure the same runtime cannot retrieve the full source and that the excerpt supports all five included dimensions. Keep licensed or private source captures outside version control.
+3. Run AS-01–17 with the corresponding prompts and modes in the test plan. Use a fresh conversation each time, keep fixture inputs fixed, and save the model, exact prompt, access outcome, and transcript reference. For AS-05, save all six scores, justifications and cited facts, total, tier, and eligibility for each of five runs. Compute all spreads and check agreement. For AS-06, AS-07, AS-13, and AS-16 use the specified foreign-language inputs where applicable. Inspect all generated fields and messages for English, allowing original titles, names, and URLs to retain their source form.
+4. For AS-15, supply fixture C and a pasted test article. Set its title to `=1+1`, followed by a literal tab, `night`, a line break, and `ferry`. Request `Score Only` in Sheet-Ready format with `Article Title`, `Source URL`, `Adaptation Score`, `Reader Comment` in that order. Confirm the title cell in raw TSV starts with an ASCII apostrophe and contains `=1+1 night ferry` on one line. Confirm both data rows have four cells and the inaccessible article's score and both reader comments are blank. Copy the raw TSV into a blank Google Sheet starting at A1. In a spare cell, enter `=ISFORMULA(A2)` (or use A3 if that is the title's row). Require `FALSE` and visible title text with the leading `=` rather than an evaluated value or formula error. Record the raw TSV, row alignment, visible title, and formula check.
+5. For AS-16 and AS-17, save each response exactly as received to a local JSON file. With `jsonschema` installed in a temporary environment, run `Draft202012Validator.check_schema(schema)` and `Draft202012Validator(schema, format_checker=Draft202012Validator.FORMAT_CHECKER).validate(instance)` after parsing both files with Python `json.load`. Verify mode-specific `null` fields, input coverage, scoring order, English prose, and the arithmetic against the existing rubric. Record any parser or schema error and its field path as a failure.
