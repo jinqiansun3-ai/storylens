@@ -1,0 +1,158 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "StoryLens Adaptation Scout Output",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["skill_version", "operating_mode", "articles"],
+  "properties": {
+    "skill_version": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$" },
+    "operating_mode": { "enum": ["Full Analysis", "Score Only", "Comment Only", "Tag Only"] },
+    "articles": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/article" } }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "operating_mode": { "enum": ["Comment Only", "Tag Only"] } } },
+      "then": { "properties": { "articles": { "items": { "properties": {
+        "scoring": { "type": "null" }, "suggested_adaptation_format": { "type": "null" }
+      } } } } }
+    },
+    {
+      "if": { "properties": { "operating_mode": { "enum": ["Score Only", "Tag Only"] } } },
+      "then": { "properties": { "articles": { "items": { "properties": {
+        "reader_comment": { "type": "null" }
+      } } } } }
+    },
+    {
+      "if": { "properties": { "operating_mode": { "enum": ["Score Only", "Comment Only"] } } },
+      "then": { "properties": { "articles": { "items": { "properties": {
+        "tags": { "type": "null" }
+      } } } } }
+    },
+    {
+      "if": { "properties": { "operating_mode": { "const": "Full Analysis" } } },
+      "else": { "properties": { "articles": { "items": { "properties": {
+        "development_risks": { "type": "null" }
+      } } } } }
+    }
+  ],
+  "$defs": {
+    "nullable_text": { "type": ["string", "null"], "minLength": 1 },
+    "text_list": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+    "article": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["metadata", "source_validation", "scoring", "suggested_adaptation_format", "reader_comment", "tags", "development_risks", "missing_information"],
+      "properties": {
+        "metadata": { "$ref": "#/$defs/metadata" },
+        "source_validation": { "$ref": "#/$defs/source_validation" },
+        "scoring": { "anyOf": [{ "$ref": "#/$defs/scoring" }, { "type": "null" }] },
+        "suggested_adaptation_format": { "$ref": "#/$defs/nullable_text" },
+        "reader_comment": { "$ref": "#/$defs/nullable_text" },
+        "tags": { "anyOf": [{ "$ref": "#/$defs/tags" }, { "type": "null" }] },
+        "development_risks": { "anyOf": [{ "$ref": "#/$defs/text_list" }, { "type": "null" }] },
+        "missing_information": { "anyOf": [{ "$ref": "#/$defs/text_list" }, { "type": "null" }] }
+      },
+      "if": { "properties": { "source_validation": { "properties": { "analysis_status": { "const": "INSUFFICIENT_CONTENT" } } } } },
+      "then": { "properties": { "scoring": { "type": "null" } } }
+    },
+    "metadata": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["title", "publisher", "publication_date", "author", "source_url"],
+      "properties": {
+        "title": { "$ref": "#/$defs/nullable_text" },
+        "publisher": { "$ref": "#/$defs/nullable_text" },
+        "publication_date": { "$ref": "#/$defs/nullable_text" },
+        "author": { "$ref": "#/$defs/nullable_text" },
+        "source_url": { "$ref": "#/$defs/nullable_text", "format": "uri" }
+      }
+    },
+    "source_validation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["analysis_status", "notes"],
+      "properties": {
+        "analysis_status": { "enum": ["FULL_ANALYSIS", "PRELIMINARY_ANALYSIS", "INSUFFICIENT_CONTENT"] },
+        "notes": { "$ref": "#/$defs/nullable_text" }
+      }
+    },
+    "scoring": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["dimensions", "total_score", "maximum_possible_score", "score_type", "recommendation", "selection_status"],
+      "properties": {
+        "dimensions": { "$ref": "#/$defs/dimensions" },
+        "total_score": { "type": "integer", "minimum": 0, "maximum": 100 },
+        "maximum_possible_score": { "enum": [100, 70] },
+        "score_type": { "enum": ["formal", "preliminary"] },
+        "recommendation": { "enum": ["Exceptional", "Strong Recommend", "Recommend", "Consider", "Pass", null] },
+        "selection_status": { "enum": ["qualifies", "does_not_qualify", "provisional_meets_threshold", "provisional_below_threshold"] }
+      },
+      "if": { "properties": { "score_type": { "const": "formal" } } },
+      "then": {
+        "properties": {
+          "maximum_possible_score": { "const": 100 },
+          "dimensions": { "properties": { "narrative_completeness": { "type": "object" } } }
+        },
+        "oneOf": [
+          { "properties": { "total_score": { "minimum": 90 }, "recommendation": { "const": "Exceptional" }, "selection_status": { "const": "qualifies" } } },
+          { "properties": { "total_score": { "minimum": 80, "maximum": 89 }, "recommendation": { "const": "Strong Recommend" }, "selection_status": { "const": "qualifies" } } },
+          { "properties": { "total_score": { "minimum": 70, "maximum": 79 }, "recommendation": { "const": "Recommend" }, "selection_status": { "const": "qualifies" } } },
+          { "properties": { "total_score": { "minimum": 60, "maximum": 69 }, "recommendation": { "const": "Consider" }, "selection_status": { "const": "does_not_qualify" } } },
+          { "properties": { "total_score": { "maximum": 59 }, "recommendation": { "const": "Pass" }, "selection_status": { "const": "does_not_qualify" } } }
+        ]
+      },
+      "else": {
+        "properties": {
+          "total_score": { "maximum": 70 },
+          "maximum_possible_score": { "const": 70 },
+          "dimensions": { "properties": { "narrative_completeness": { "type": "null" } } },
+          "recommendation": { "type": "null" }
+        },
+        "if": { "properties": { "total_score": { "minimum": 49 } } },
+        "then": { "properties": { "selection_status": { "const": "provisional_meets_threshold" } } },
+        "else": { "properties": { "selection_status": { "const": "provisional_below_threshold" } } }
+      }
+    },
+    "dimensions": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["dramatic_conflict", "character_arc", "visual_potential", "originality", "narrative_completeness", "rights_and_market_competition"],
+      "properties": {
+        "dramatic_conflict": { "$ref": "#/$defs/dimension", "properties": { "score": { "maximum": 20 } } },
+        "character_arc": { "$ref": "#/$defs/dimension", "properties": { "score": { "maximum": 10 } } },
+        "visual_potential": { "$ref": "#/$defs/dimension", "properties": { "score": { "maximum": 10 } } },
+        "originality": { "$ref": "#/$defs/dimension", "properties": { "score": { "maximum": 20 } } },
+        "narrative_completeness": {
+          "anyOf": [
+            { "$ref": "#/$defs/dimension", "properties": { "score": { "maximum": 30 } } },
+            { "type": "null" }
+          ]
+        },
+        "rights_and_market_competition": { "$ref": "#/$defs/dimension", "properties": { "score": { "maximum": 10 } } }
+      }
+    },
+    "dimension": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["score", "justification"],
+      "properties": {
+        "score": { "type": "integer", "minimum": 0 },
+        "justification": { "type": "string", "minLength": 1 }
+      }
+    },
+    "tags": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["genre", "theme", "subject", "character", "format", "suggested_new_tags"],
+      "properties": {
+        "genre": { "$ref": "#/$defs/text_list" },
+        "theme": { "$ref": "#/$defs/text_list" },
+        "subject": { "$ref": "#/$defs/text_list" },
+        "character": { "$ref": "#/$defs/text_list" },
+        "format": { "$ref": "#/$defs/text_list" },
+        "suggested_new_tags": { "$ref": "#/$defs/text_list" }
+      }
+    }
+  }
+}

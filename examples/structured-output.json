@@ -1,0 +1,80 @@
+{
+  "skill_version": "0.2.0",
+  "operating_mode": "Full Analysis",
+  "articles": [
+    {
+      "metadata": {
+        "title": "The Last Night Ferry",
+        "publisher": "Example Harbor Gazette",
+        "publication_date": "2026-04-12",
+        "author": "Avery Reed",
+        "source_url": "https://example.com/storylens/last-night-ferry"
+      },
+      "source_validation": {
+        "analysis_status": "FULL_ANALYSIS",
+        "notes": "Synthetic demonstration. The article, publisher, byline, and events are fictional."
+      },
+      "scoring": {
+        "dimensions": {
+          "dramatic_conflict": {
+            "score": 17,
+            "justification": "With the last night ferry about to be cut, its dispatcher must persuade crews to share shift records with a transit board that treats low ticket sales as evidence of low demand."
+          },
+          "character_arc": {
+            "score": 7,
+            "justification": "The dispatcher moves from quietly arranging rides to publicly challenging the board's ridership figures."
+          },
+          "visual_potential": {
+            "score": 8,
+            "justification": "A near-empty terminal, timed crossings, and an overnight count give the dispute visible stakes."
+          },
+          "originality": {
+            "score": 15,
+            "justification": "Reconstructing demand from overnight workers' shift records gives a familiar transit dispute a distinct investigative thread."
+          },
+          "narrative_completeness": {
+            "score": 23,
+            "justification": "The reporting follows the campaign from the proposed cut to a temporary reprieve, with limited coverage of what follows the trial period."
+          },
+          "rights_and_market_competition": {
+            "score": 8,
+            "justification": "In the demonstration, known coverage is local. The market assessment is provisional and rights status is unknown."
+          }
+        },
+        "total_score": 78,
+        "maximum_possible_score": 100,
+        "score_type": "formal",
+        "recommendation": "Recommend",
+        "selection_status": "qualifies"
+      },
+      "suggested_adaptation_format": "Feature Film",
+      "reader_comment": "A ferry dispatcher has one week to prove that a nearly empty terminal can still serve an essential route. The strongest scenes are the overnight crossing counts, when labor that rarely shows up in board reports becomes visible through the people waiting for a ride. A feature film could build toward the final vote while tracing the dispatcher's decision to ask crews to put their names behind the evidence. The temporary reprieve gives the campaign a clear outcome. The material offers limited access to the board's deliberations, which would need further reporting to give its members credible dramatic agency.",
+      "tags": {
+        "genre": [
+          "Social Thriller"
+        ],
+        "theme": [
+          "Social Inequality",
+          "Institutional Failure"
+        ],
+        "subject": [
+          "Social Activism"
+        ],
+        "character": [
+          "Underdog"
+        ],
+        "format": [
+          "Feature Film"
+        ],
+        "suggested_new_tags": []
+      },
+      "development_risks": [
+        "Limited reporting on the board's deliberations may leave the opposition underdeveloped.",
+        "The temporary reprieve leaves the ferry's long-term fate unresolved."
+      ],
+      "missing_information": [
+        "The board's internal deliberations and the route's outcome after the trial period."
+      ]
+    }
+  ]
+}
