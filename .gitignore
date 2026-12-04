@@ -1,0 +1,60 @@
+# Operating system and editor files
+.DS_Store
+._*
+Thumbs.db
+Desktop.ini
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# Workspace-local assistant settings and skill registration
+/.agents/skills/adaptation-scout
+/.codex/
+/.claude/
+
+# Local environment and secrets
+.env
+.env.*
+!.env.example
+!.env.sample
+.envrc
+.netrc
+.npmrc
+.pypirc
+.aws/
+.ssh/
+credentials.json
+secrets.json
+secrets/
+*.pem
+*.key
+*.p12
+*.pfx
+id_rsa
+id_ed25519
+
+# Caches, environments, and generated files
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.cache/
+.venv/
+venv/
+node_modules/
+.coverage
+htmlcov/
+dist/
+build/
+
+# Local logs, raw evidence, and data exports
+*.log
+logs/
+/tests/local-evidence/
+/tests/private-fixtures/
+*.db
+*.sqlite
+*.sqlite3
