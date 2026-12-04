@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.1
+
+- Fixed Codex skill discovery by removing the leading blank line before the YAML frontmatter in `adaptation-scout/SKILL.md`.
+- Verified the fix on the corrected local candidate in a separate temporary installation. A fresh Codex session discovered and invoked the registered skill and completed Full Analysis of a synthetic article, including scoring, a recommendation, a reader comment, and tags.
+- The smoke test passed before the version bump. The full AS-01–17 regression suite, live Google Sheets formula-safety check, and schema validation of generated JSON remain pending. See the [evaluation log](tests/evaluation-results.md).
+
 ## 0.2.0
 
 - Added batch analysis in all four modes. Scoring batches rank formal results and group preliminary and insufficient-information results separately.
